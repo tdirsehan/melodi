@@ -1,20 +1,29 @@
 <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"><meta name="theme-color" content="#0c1a39"><title>Yılbaşı Büyüsü • 2027</title>
 <style>
 *{box-sizing:border-box;touch-action:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#08162c;color:#ffecb9;overflow:hidden;user-select:none;-webkit-user-select:none;font:600 22px Georgia,serif}main,canvas,#loading{position:fixed;inset:0;width:100%;height:100%;display:block}#loading{display:grid;place-items:center;background:radial-gradient(#21437a,#091531);text-align:center}#loading span{display:block;margin:auto auto 24px;font-size:62px;animation:turn 6s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}canvas:focus{outline:none}#status{position:fixed;left:-200vw}body:fullscreen{background:#07142b}
+
+#player{position:fixed;bottom:0;left:0;width:100%;background:#0b1935;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px;border-top:1px solid #6586ac;height:104px}
+#player[hidden]{display:none}#holder{width:min(62vw,470px);height:82px}#holder iframe{height:100%;width:100%;border:0;border-radius:12px}
+#player.youtube{height:222px}#player.youtube #holder{height:206px;width:min(67vw,365px)}
+#player aside{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+#player button,#player a{font:600 14px Arial,sans-serif;border-radius:15px;border:1px solid #7594bd;background:#213862;color:#fff7df;padding:8px 12px;cursor:pointer;text-decoration:none;text-align:center}
+#player.spotify #sp,#player.youtube #yt{display:none}
+#player #closeMusic{border-radius:50%;font-size:21px;padding:4px 10px}
+@media(max-width:600px){#player{gap:4px}#player button,#player a{padding:7px 6px;font-size:12px}#holder{flex:1}#player #closeMusic{padding:3px 7px}}
 </style></head>
-<body><main><canvas tabindex="0" aria-label="Yılbaşı Büyüsü. Seçimler arasında Tab ile gez, Enter ile seç."></canvas><div id="loading"><div><span>❄</span>Yılbaşı Büyüsü</div></div><div id="status" role="status"></div></main>
+<body><main><canvas tabindex="0" aria-label="Yılbaşı Büyüsü. Seçimler arasında Tab ile gez, Enter ile seç."></canvas><div id="loading"><div><span>❄</span>Yılbaşı Büyüsü</div></div><div id="status" role="status"></div></main><section id="player" hidden aria-label="Aldırma Türkçe"><div id="holder"></div><aside><button id="yt" onclick="openSource('youtube')">YouTube</button><button id="sp" onclick="openSource('spotify')">Spotify</button><a href="https://www.youtube.com/watch?v=4g4AwhB3RKo" target="_blank" rel="noopener noreferrer">Tam şarkı ↗</a></aside><button id="closeMusic" onclick="closeMusic()" aria-label="Şarkıyı kapat">×</button></section>
 <script>
 'use strict';
-const ASSETS={"3":"3.webp","4":"4.webp","c00":"c00.webp","c01":"c01.webp","c02":"c02.webp","c10":"c10.webp","c11":"c11.webp","c12":"c12.webp","c20":"c20.webp","c21":"c21.webp","c22":"c22.webp","c30":"c30.webp","c31":"c31.webp","c32":"c32.webp","c40":"c40.webp","c41":"c41.webp","c42":"c42.webp"};
+const ASSETS={"3":"3.webp","4":"4.webp","c00":"c00.webp?v=2","c01":"c01.webp?v=2","c02":"c02.webp?v=2","c10":"c10.webp","c11":"c11.webp","c12":"c12.webp","c20":"c20.webp","c21":"c21.webp","c22":"c22.webp","c30":"c30.webp","c31":"c31.webp","c32":"c32.webp","c40":"c40.webp","c41":"c41.webp","c42":"c42.webp"};
 const canvas=document.querySelector('canvas'),c=canvas.getContext('2d'),T=Math.PI*2, {sin,cos,min,max,round,random,abs,sqrt}=Math,clamp=(v,l,h)=>max(l,min(h,v)),data={},names=['Elsa','Anna','Kristoff','Sven','Olaf'],looks=['Buz Sarayı','Kırmızı Kadife','Gece Balosu'],gold='#ffde91',light='#fff7db',aqua='#93f6ff',ink='#172648',cream='#fff6dd';
-let W,H,P,scale,ratio,ox,oy,t=0,last=0,scene='home',who=0,hot=[],focus=-1,pointer={x:-1,y:-1},press=null,drag=null,particles=[],rockets=[],autoFire=0,toast='',until=0,dialog=false,ready=false,begin=0,lastCount=-1,selected=0,placeHint=0;
-const fresh=()=>({outfit:[-1,-1,-1,-1,-1],pin:[0,0,0,0,0],hall:[],town:[],stage:'dress',who:0});
-let state=fresh(),saved=false,muted=false;
-try{let s=JSON.parse(localStorage.getItem('kar-2027-v1'));if(s&&s.outfit.length===5){state=s;saved=true;who=s.who}muted=localStorage.getItem('kar-sessiz')==='1'}catch{}
-function save(){state.who=who;saved=true;try{localStorage.setItem('kar-2027-v1',JSON.stringify(state))}catch{}}
+let W,H,P,scale,ratio,ox,oy,t=0,last=0,scene='quiz',who=0,hot=[],focus=-1,pointer={x:-1,y:-1},press=null,drag=null,particles=[],rockets=[],autoFire=0,toast='',until=0,dialog=false,ready=false,begin=0,lastCount=-1,selected=0,placeHint=0;
+const fresh=()=>({outfit:[0,1,2,1,1],pin:[0,0,0,0,0],hero:0,turn:0,progress:{hall:0,town:0},walk:{hall:.5,town:.5},hall:[],town:[],stage:'quiz',who:0});
+let state=fresh(),saved=false,muted=false,resumeData=null;
+try{let r=JSON.parse(localStorage.getItem('kar-2027-v2'));if(r&&r.turn===5&&r.stage!=='quiz'){saved=true;resumeData=r;state.resume=true}muted=localStorage.getItem('kar-sessiz')==='1'}catch{}
+function save(){state.who=who;if(state.turn<5)return;state.resume=false;resumeData=null;try{let snap={...state};if(flights.length&&['hall','town'].includes(scene))snap[scene]=state[scene].concat(flights.filter(f=>f.dest).map(f=>f.dest));localStorage.setItem('kar-2027-v2',JSON.stringify(snap))}catch{}}
 function note(msg,d=2.4){toast=msg;until=t+d;document.querySelector('#status').textContent=msg}
 function size(){
- let w=innerWidth,h=innerHeight;P=w/h<1.14;H=P?clamp(840*h/w,930,1940):900;W=P?840:clamp(900*w/h,1100,2150);scale=min(w/W,h/H);ratio=min(devicePixelRatio||1,2.5,2600/max(w,h));ox=(w-scale*W)/2;oy=(h-scale*H)/2;canvas.width=round(w*ratio);canvas.height=round(h*ratio);drag=press=null;focus=-1;
+ let w=innerWidth,h=max(80,innerHeight-(document.getElementById('player')?.offsetHeight||0));canvas.style.height=h+'px';P=w/h<1.14;H=P?clamp(840*h/w,930,1940):900;W=P?840:clamp(900*w/h,1100,2150);scale=min(w/W,h/H);ratio=min(devicePixelRatio||1,2.5,2600/max(w,h));ox=(w-scale*W)/2;oy=(h-scale*H)/2;canvas.width=round(w*ratio);canvas.height=round(h*ratio);drag=press=null;focus=-1;
 }
 window.addEventListener('resize',size);size()
 let ac,master,beat=0,nextBeat=0,noise,voice;
@@ -27,13 +36,13 @@ function bell(n,d=.5,v=.09,delay=0,type='sine'){
 }
 function hiss(hz,d,v,delay=0){if(!ac||muted)return;let o=ac.createBufferSource(),a=ac.currentTime+delay,g=ac.createGain(),f=ac.createBiquadFilter();o.buffer=noise;f.type=hz>3000?'highpass':'lowpass';f.frequency.value=hz;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(f);f.connect(g);g.connect(master);o.start(a);o.stop(a+d)}
 function chime(ns=[76,83,88],v=.12){ns.forEach((n,i)=>bell(n,.88,v,i*.082))}
-function music(){if(!ac||muted||document.hidden||ac.state!='running'||scene=='count')return;let now=ac.currentTime;if(nextBeat<now)nextBeat=now+.03;
+function music(){if(songOn||!ac||muted||document.hidden||ac.state!='running'||scene=='count')return;let now=ac.currentTime;if(nextBeat<now)nextBeat=now+.03;
  while(nextBeat<now+.22){let i=beat%64,d=nextBeat-now,k=[48,48,53,55,48,48,53,55][i>>3];if(i>=60)k=48;
  let n=tune[i];if(n)bell(n+12,.77,.062,d);if(i%4===0){bell(k,1.26,.084,d,'triangle');bell(k+7,1.2,.032,d);hiss(7200,.17,.046,d)}if(i%4===2){bell(k+12,.7,.04,d);bell(k+16,.78,.026,d);hiss(8500,.11,.034,d)}if(i%8===7)hiss(8000,.1,.028,d);
  beat=(beat+1)%64;nextBeat+=scene=='end'?.235:.283}}
 function speak(s,rate=1){if(muted||!window.speechSynthesis)return;try{let a=window.speechSynthesis;let voices=a.getVoices();voice=voices.find(v=>/^tr/i.test(v.lang)&&v.localService)||voices.find(v=>/^tr/i.test(v.lang));if(!voice&&voices.length)return;a.cancel();let u=new SpeechSynthesisUtterance(s);u.lang='tr-TR';if(voice)u.voice=voice;u.rate=rate;u.pitch=1.13;u.volume=.9;a.speak(u)}catch{}}
 window.speechSynthesis?.getVoices();
-function sound(){muted=!muted;if(master)master.gain.value=muted?0:.6;if(muted)window.speechSynthesis?.cancel();else chime();try{localStorage.setItem('kar-sessiz',muted?'1':'0')}catch{}}
+function sound(){muted=!muted;if(muted&&songOn)closeMusic();if(master)master.gain.value=muted?0:.6;if(muted)window.speechSynthesis?.cancel();else chime();try{localStorage.setItem('kar-sessiz',muted?'1':'0')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){ac?.suspend();window.speechSynthesis?.cancel()}else ac?.resume()});
 function grad(y,h,colors){let g=c.createLinearGradient(0,y,0,y+h);colors.forEach((a,i)=>g.addColorStop(i/(colors.length-1),a));return g}
 function fill(f,s,l=2){if(f){c.fillStyle=f;c.fill()}if(s){c.lineWidth=l;c.strokeStyle=s;c.stroke()}}
@@ -56,6 +65,7 @@ function icon(id,x,y,r=22,col=cream){at(x,y,r/24,()=>{let l=(p,w=3.3)=>line(p,co
  if(id=='camera'){box(-20,-11,40,26,5,null,col,3);l([-10,-11,-6,-17,6,-17,10,-11]);o(0,2,8)}
  if(id=='x'){l([-11,-11,11,11]);l([11,-11,-11,11])}
  if(id=='right'){l([-6,-12,6,0,-6,12])}
+ if(id=='music'){l([-9,10,-9,-12,12,-17,12,6],4);l([-8,-6,11,-11],3);oval(-14,11,7,5,col);oval(7,7,7,5,col)}
  if(id=='star')spike(0,0,21,5,.51,col)
  if(id=='flake')snowflake(0,0,20,col)
 })}
@@ -98,9 +108,9 @@ function scenery(room=false){
 const img=(i,j)=>data['c'+i+j],style=i=>state.outfit[i]<0?0:state.outfit[i];
 function actor(i,j,x,base,h,limit,pin=0,shadow=true){
  let im=img(i,j),r=min(h/im.height,limit/im.width),w=im.width*r,v=min(h,im.height*r*(i<2?1.25:1));
- if(shadow){c.save();c.translate(x,base-2);c.scale(1,.14);glow(0,0,w*.78,'#0723539e');c.restore()}
+ if(shadow){c.save();c.globalAlpha=.32;c.translate(x,base);c.scale(1,.28);let sh=c.createRadialGradient(0,0,0,0,0,w*.57);sh.addColorStop(0,'#031536');sh.addColorStop(1,'#08205100');oval(0,0,w*.57,w*.39,sh);c.restore();c.save();c.translate(x,base-2);c.scale(1,.14);glow(0,0,w*.78,'#0723539e');c.restore()}
  c.drawImage(im,x-w/2,base-v,w,v);
- if(pin){let pos=pinPos[j][i];ornament(pin-1,x+(pos[0]-.5)*w,base-(1-pos[1])*v,clamp(v/600,.25,1.6)*.67)}
+ if(pin){let pos=i===0?[.455,.39]:pinPos[j][i];ornament(pin-1,x+(pos[0]-.5)*w,base-(1-pos[1])*v,clamp(v/600,.25,1.6)*.67)}
 }
 const pinPos=[[[.50,.27],[.5,.275],[.5,.26],[.5,.62],[.5,.6]],[[.5,.255],[.5,.25],[.5,.29],[.5,.67],[.5,.65]],[[.5,.28],[.5,.265],[.5,.26],[.5,.65],[.5,.65]]];
 function group(home=false,indoor=false){
@@ -108,31 +118,251 @@ function group(home=false,indoor=false){
  if(indoor){h*=.83;y=H*.846}
  let roles=[[3,-1.066,1.02,.82],[2,.91,1.03,.54],[1,.344,.94,.66],[0,-.35,1,.68],[4,.015,.51,.43]];
  if(P){h=min(495,W*.525,H*.42);roles=[[3,-.642,.89,.60],[2,.707,.93,.44],[1,.25,.9,.54],[0,-.241,.96,.55],[4,.0,.50,.44]]}
- for(let [i,dx,dh,mw] of roles){let show=[0,1,2,1,1];actor(i,home?show[i]:style(i),cx+h*dx,y+h*([.02,.03,-.066,-.033,.096][i]),h*dh,h*mw,home?0:state.pin[i])}
+ for(let [i,dx,dh,mw] of roles){let show=[0,1,2,1,1];actor(i,home?show[i]:style(i),cx+h*dx+sin(t*1.6+i)*7,y+h*([.02,.03,-.066,-.033,.096][i])-h*.066*max(0,sin(t*2.35+i))**3,h*dh,h*mw,home?0:state.pin[i])}
 }
 function title(s,y,sz,mw,white=false){c.save();c.shadowBlur=15*scale;c.shadowColor='#001134';c.shadowOffsetY=6*scale;
  txt(s,W/2,y+3,sz,white?'#3975ad':'#975527','serif',mw);c.shadowBlur=0;c.shadowOffsetY=0;txt(s,W/2,y,sz,grad(y-sz*.52,sz,white?['#ffffff','#f5fdff','#9adcff']:['#ffe79b','#fffce2','#ffcd63','#ed9d4c']),'serif',mw);c.restore()}
-function home(){
- let y=P?H*.211:147,sz=P?min(95,H*.086):min(W*.085,110);
- let top=y-sz*.77;
- for(let j of [-1,1]){line([W/2+j*100,top,W/2+j*178,top],gold,2);spike(W/2+j*184,top,7,4,.38,gold)}
- txt('2 0 2 7',W/2,top+1,42,gold,'serif');title('Yılbaşı Büyüsü',y+4,sz,W*.87,true);band(W/2,y+sz*.69,360,13);
- group(true);snow();let by=P?min(H*.868,H-157):saved?H*.887:H*.902;
- button(saved?'Devam et':'Oyuna başla',W/2,by,P?405:342,P?100:saved?69:82,()=>go(saved?state.stage:'dress'),'play');
- if(saved){button('Yeni oyun',W/2,by+(P?102:69),P?238:182,P?69:48,()=>{dialog=true},'',true)}
+// Perspective projection and shaded meshes for the stage and decorations.
+function solid(shape,x,y,s,phase){
+ const faces=[],a=phase,ca=cos(a),sa=sin(a),b=-.22+.09*sin(phase*.9),cb=cos(b),sb=sin(b);
+ function point(u,v,w){let X=u*ca+w*sa,Z=w*ca-u*sa,Y=v*cb-Z*sb;Z=Z*cb+v*sb;let p=350/(350-Z);return [x+X*p*s,y-Y*p*s,Z]}
+ function face(vertices,tone){
+ let p=vertices.map(q=>point(...q)),sum=p.reduce((m,n)=>m+n[2],0);
+ let [A,B,D]=p,sub=(q)=>q.map((v,i)=>(v-A[i])/(i<2?s:1)),[u,v,w]=sub(B),[h,j,k]=sub(D),nx=v*k-w*j,ny=w*h-u*k,nz=u*j-v*h;
+ if(nz<0){nx=-nx;ny=-ny;nz=-nz}
+ let len=Math.hypot(nx,ny,nz)||1,shine=clamp((-.5*nx-.72*ny+.44*nz)/len,0,1),spec=max(0,(-.28*nx-.42*ny+.86*nz)/len)**18;
+ let fill='rgb('+tone.map(k=>clamp(round(k*(.42+.74*shine)+85*spec),0,255)).join(',')+')';
+ faces.push({p,z:sum/p.length,fill})
+ }
+ function cube(X,Y,Z,hx,hy,hz,col){let p=Array.from({length:8},(_,i)=>[X+(i&1?hx:-hx),Y+(i&2?hy:-hy),Z+(i&4?hz:-hz)]);
+ for(let q of [[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]])face(q.map(i=>p[i]),col)}
+ const brass=[255,208,81],red=[224,33,63],ice=[112,225,255];
+ if(shape===5){cube(0,-5,0,25,21,24,red);cube(0,16,0,27,6,26,[255,57,76]);cube(0,-2,0,4,24,27,brass);cube(0,-2,0,28,24,4,brass)}
+ else{
+ const star=shape===0,n=star?10:6;
+ for(let i=0;i<n;i++){let vertex=j=>{let r=star?(j%2?16:35):23;return [sin(T*j/n)*r,cos(T*j/n)*r,0]};
+ let p=vertex(i),q=vertex(i+1);
+ for(let side of [-1,1])face([p,q,[0,star?0:side*10,side*(star?10:26)]],star?brass:ice)}
+ }
+ faces.sort((a,b)=>a.z-b.z);
+ for(let f of faces){c.beginPath();for(let p of f.p)c.lineTo(p[0],p[1]);c.closePath();fill(f.fill,f.fill,.85)}
+ if(shape===5)for(let j of [-1,1])at(x+j*9*s,y-27*s,s,()=>oval(0,0,12,6,null,gold,4),j*-.43)
 }
+function jewel(k,x,y,z=1,id=0){
+ if(k===0){glow(x,y,71*z,'#ffcf57b0');solid(0,x,y,z,.55*sin(t*1.7+id));spike(x-9*z,y-7*z,z*(5+3*sin(t*3)),4,.25,light)}
+ else if(k===5)solid(5,x,y,z,.48+.2*sin(t*1.3+id));
+ else if(k===1){solid(1,x,y,z,t*.7+id);snowflake(x,y,z*30,'#f0ffff')}
+ else{ornament(k,x,y,z);if(k===3||k===4)spike(x+z*(-10+sin(t+id)*5),y-9*z,5*z,4,.29,'white')}
+}
+function project(x,z,base,floor){
+ const scale3=1/(1+z),cx=W*.5;return {x:cx+(x-cx)*scale3,y:floor+(base-floor)*scale3,s:scale3}
+}
+function glide(i,x,y,h,lim,phase,player=false,ride=false){
+ let z=(player?.022:.065)*(1+sin(phase*1.4)),o=project(x,z,y,H*.43);
+ let dx=o.x+sin(phase)*(ride?(player?W*.007:W*.032):W*.008),dy=o.y;
+ let hh=h*o.s,w=lim*o.s;
+ if(ride){dx=clamp(dx,w/2+8,W-w/2-8);if(player){let ribbon=c.createLinearGradient(dx-w*.5,dy,dx+w*.5,dy);ribbon.addColorStop(0,'#fff5bf00');ribbon.addColorStop(.45,'#fff8c3d9');ribbon.addColorStop(1,'#ffe8a400');oval(dx,dy-1,w*.52,7,ribbon)}}
+
+ if(player){glow(dx,dy-hh*.37,hh*.67,'#f9d26775');oval(dx,dy,min(w,hh*.69)*.57,hh*.066,'#ffdfa337',gold,2.5)}
+ if(ride){c.save();c.translate(dx,dy+1);c.scale(1,.13);glow(0,0,w*.64,'#04133099');c.restore()}
+ if(ride)for(let j=0;j<6;j++){let tx=dx-j*cos(phase)*5;oval(tx,dy+cos(j)*3,2.6-j*.3,2,'#fff6c477')}
+ let hop=ride?0:max(0,sin(phase*2.2))**5*hh*.05;
+ actor(i,style(i),dx,dy-hop,hh,w,state.pin[i]);return {x:dx,y:dy-hh*.53,foot:dy,h:hh}
+}
+function castInMotion(room){
+ let selectedActor=state.hero,crew=[0,1,2,3,4].filter(i=>i!==selectedActor),bottom=H-(P?272:153),h=min(P?H*.168:H*.275,W*(P?.226:.154)),actors=[];
+ for(let j=0;j<4;j++){
+ let i=crew[j],ph=t*(.84+i*.06)+i*2.7,base=bottom-h*(j%2?.02:.30);
+ let side=j<2?-1:1,x=W*(.5+side*(j%2?.266:.438));
+ actors.push({i,x,y:base,h:h*[1,.96,1.03,.88,.67][i],ph,lead:false})}
+ let u=state.walk[scene],ph=t*.82;
+ actors.push({i:selectedActor,x:W*u,y:bottom+6,h:1.23*h*(selectedActor===4?.72:1),ph,lead:true});
+ actors.sort((a,b)=>a.y-b.y);
+ let spots={};
+ for(let a of actors){let j=a.i,o=glide(j,a.x,a.y,a.h,h*(j===3?1.02:.79),a.ph,a.lead,true);spots[j]=o;
+ if(a.lead){let l=names[j],wid=132;box(o.x-wid/2,o.foot-26,wid,36,18,'#0c2346ec',gold,1.7);txt(l,o.x,o.foot-7,22,gold,'ui',wid-8)}}
+ return spots
+}
+function levelBadge(level,subtitle,back){
+ let x=P?317:W*.5,y=55,w=P?402:480;
+ if(back)ring('back','Geri',54,y,back);
+ box(x-w/2,y-34,w,68,34,'#091f43ee','#a4dcfbbb',1.6);
+ for(let j=0;j<3;j++){let xx=x-w/2+38+j*46,done=level>j+1,on=level==j+1;oval(xx,y,19,19,on?gold:done?'#6ce5bd':'#345177');if(done)icon('check',xx,y,16,ink);else txt(j+1,xx,y+1,23,on?ink:'#c7dbff')}
+ txt(subtitle,x+70,y+1,28,light,'ui',w-163)
+}
+const riddles=[
+ ['Buzdan bir saray yaptım.','Saçım uzun ve örgülü.'],
+ ['Kardan yapılmış bir arkadaşım.','Burnum turuncu bir havuç.'],
+ ['Kızıl saçlarımı iki yandan örerim.','Elsa benim ablam.'],
+ ['Dört ayağım ve iki boynuzum var.','Havuca bayılırım!'],
+ ['Dağlardan buz taşırım.','En yakın arkadaşım Sven.']
+],answers=[0,4,1,3,2],order=[3,1,4,0,2];
+let correct=-1,delay=0,wrong=-1,untilWrong=0,flights=[],autoNext=0,positions={},walkTarget=null;
+function ask(){let k=state.turn;if(k<5)speak(riddles[k].join(' ')+' Ben kimim?')}
+function guess(i,x,y){
+ if(correct!==-1)return;
+ if(i===answers[state.turn]){correct=i;wrong=-1;delay=t+1.65;chime([72,76,79,84]);speak('Bravo! '+names[i]+'!');scatter(x,y,42)}
+ else{wrong=i;untilWrong=t+1.15;bell(57);speak('Bir daha dene. '+riddles[state.turn][1])}
+}
+function quiz(){
+ if(correct!==-1&&t>=delay){correct=-1;state.turn++;save();if(state.turn>=5){go('choose');return}ask()}
+ let k=state.turn;
+ if(k>=5){go('choose');return}
+ let mid=W/2,head=P?min(H*.152,188):162;
+ levelBadge(1,'Ben Kimim?',null);
+ let cardW=min(764,W-56),hh=P?198:164,cy=head+hh*.5-22;
+ panel(mid-cardW/2,cy-hh/2,cardW,hh);
+ txt('İPUCU  '+(k+1)+' / 5',mid,cy-hh*.30,22,gold);
+ txt(riddles[k][0],mid-24,cy+1,P?35:33,light,'serif',cardW-138);
+ txt(riddles[k][1],mid-24,cy+hh*.272,P?31:29,aqua,'ui',cardW-138);
+ ring('sound','İpucunu dinle',mid+cardW/2-51,cy+9,ask,32);
+ if(P&&H>1180){title('Yılbaşı Büyüsü',cy+hh*.5+78,60,W*.81,true);band(mid,cy+hh*.5+138,258,11)}
+ let layoutTall=P&&H>1100;
+ let bottom=H-(saved&&state.resume?164:116),topY=cy+hh*.5+35+(layoutTall?130:0);
+ let gap=layoutTall?W/3.22:W/5.33,ht=layoutTall?min((bottom-topY)/2-70,365):min(bottom-topY-48,gap*1.38,375);
+ for(let j=0;j<5;j++){let i=order[j],row=layoutTall&&j>=3?1:0,
+ x=mid+(layoutTall?(row?j-3.5:j-1):j-2)*gap,
+ y=layoutTall?(row?bottom-36:(bottom+topY)*.5-59):bottom-45;
+ let h=ht*[1,.965,1.035,.84,.68][i],sel=correct===i,bad=wrong===i&&t<untilWrong;
+ let isOver=hit(names[i],x,y-h*.5+22,gap*.952,h+102,()=>guess(i,x,y-h*.65));
+ if(sel||isOver)glow(x,y-h*.4,h*.77,'#ffee9888');
+ let dy=sel?36*abs(sin((delay-t)*5)):6*max(0,sin(t*2+i))**3;
+ actor(i,style(i),x+(bad?sin(t*43)*7:sin(t*1.5+i)*6),y-dy,h,gap*.94);
+ let w=min(gap*.92,186);
+ box(x-w/2,y+10,w,54,27,sel?'#85edc4':bad?'#913854':'#0b2145ee',sel?light:isOver?gold:'#afdbffbc',2);
+ txt(names[i],x,y+39,28,sel?ink:light,'ui',w-16)
+ }
+ snow();
+ let yy=H-48;
+ if(state.resume&&correct<0){button('Kaldığın yerden devam et',mid,yy-11,434,68,restore,'play',true)}
+ else txt(correct>=0?'Bravo! '+names[correct]+' doğru cevap.':t<untilWrong?'İpucunu tekrar dinle.':'Cevap için bir karaktere dokun.',mid,yy,P?30:27,light,'ui',W-35)
+}
+function pick(i){state.hero=who=i;state.walk={hall:.5,town:.5};go('dress');chime()}
+function choose(){
+ levelBadge(1,'Karakter seç',()=>{state.turn=0;go('quiz')});let y=P?min(H*.19,260):173;
+ title('Kiminle oynayalım?',y,P?60:70,W*.91,true);
+ let tall=P&&H>1170,b=H-100,top=y+96,gap=tall?W/3.14:W/5.3,h=tall?min((b-top)/2-65,390):min(gap*1.51,b-top-80);
+ for(let j=0;j<5;j++){
+ let i=[0,1,2,3,4][j],row=tall&&j>2,x=W/2+gap*(tall?row?j-3.5:j-1:j-2),base=tall?!row?(b+top)*.5-64:b-44:b-66;
+ let on=hit(names[i],x,base-h*.5+22,gap*.96,h+95,()=>pick(i));
+ if(on)glow(x,base-h*.4,h*.68,'#ffe3a888');
+ glide(i,x,base,h*[1,1,1.04,.88,.69][i],gap*.94,t*1.2+i,false,false);
+ box(x-gap*.44,base+6,gap*.88,68,34,grad(base,74,on?['#fffad1','#ffd66d']:['#244980','#102443']),gold,2);
+ txt(names[i],x,base+41,31,on?ink:cream,'ui',gap*.84)
+ }
+ snow();txt('Diğerleri de seninle birlikte süsleyecek.',W/2,H-52,28,light,'ui',W-38)
+}
+
+
+const arrangements={
+ hall:[[3,-.057,.35],[4,.081,.44],[0,0,.165],[1,-.078,.58],[2,.115,.64],[5,-.132,.827],[5,.147,.825],[3,.045,.574],[1,-.021,.46],[2,.013,.692],[4,-.155,.696],[3,.021,.289]],
+ town:[[7,.19,.208],[7,.81,.208],[0,.50,.228],[6,.143,.39],[6,.857,.39],[1,.305,.31],[1,.695,.31],[2,.5,.365],[5,.42,.70],[5,.57,.70],[3,.41,.29],[4,.59,.29]]
+};
+function helper(key,index){
+ let [k,x,y]=arrangements[key][index];return {k,x,y,tree:key==='hall',id:index}
+}
+function spot(d,room){
+ let [top,h]=layout(room),ww=max(W,h*1.78);
+ if(d.tree)return [W/2+.009*ww+d.x*min(ww,W*1.79),top+h*d.y];
+ if(d.id!=null&&!room)return [d.x*W,122+(H-(P?270:149)-122)*(d.y-.12)/.81];
+ return [d.x*W,top+d.y*h]
+}
+function sendGift(i,d,from){
+ let [x,y]=spot(d,scene==='hall');
+ let a=positions[i]||{x:W/2,y:H*.72};
+ flights.push({i,k:d.k,x,y,x0:from?.x??a.x,y0:from?.y??a.y,at:t});
+}
+function autoDecor(key){if(dialog)return;
+ let q=state.progress[key],now=arrangements[key],room=key==='hall';
+ if(!dialog&&q<now.length&&t>=autoNext&&!press&&!drag){
+ let i=[0,1,2,3,4].filter(i=>i!==state.hero)[q%4];
+ let d=helper(key,q);sendGift(i,d);
+ flights[flights.length-1].dest=d;state.progress[key]++;autoNext=t+.64;
+ bell(69+q%6,.28,.044);save()
+ }
+}
+function completeFlights(){
+ for(let f of flights){
+ let u=clamp((t-f.at)/.86,0,1),x=f.x0+(f.x-f.x0)*u,y=f.y0+(f.y-f.y0)*u-4*u*(1-u)*110;
+ if(u<1){glow(x,y,62,'#ffef95b9');jewel(f.k,x,y,1+.27*sin(Math.PI*u));for(let j=0;j<5;j++)spike(x-18*sin(j+t*5),y+10+j*6,5-j*.7)}
+ else{scatter(f.x,f.y,14);if(f.dest){state[scene].push(f.dest);for(let snapshot of hist[scene])snapshot.push(f.dest);f.dest=null;save()}}
+ }
+ flights=flights.filter(f=>t-f.at<.86)
+}
+function settle(){
+ if(scene!=='hall'&&scene!=='town')return;
+ for(let f of flights)if(f.dest)state[scene].push(f.dest);
+ flights=[];save()
+}
+function deliver(key){
+ if(press||drag)return;
+ let n=state.progress[key];
+ for(let j=n;j<arrangements[key].length;j++){let d=helper(key,j);state[key].push(d);for(let snapshot of hist[key])snapshot.push(d)}
+ state.progress[key]=arrangements[key].length;
+ for(let f of flights)if(f.dest){state[key].push(f.dest);for(let snapshot of hist[key])snapshot.push(f.dest)}
+ flights=[];chime();save()
+}
+function walk(p){
+ walkTarget=clamp(p.x/W,.09,.91);
+ if(selected===-1){bell(74,.46);return}
+ put(selected,p.x,p.y)
+}
+function changePlace(k,x,y,idx=-1){
+ if(y>H-(P?242:135)||y<30||x<0||x>W)return;
+ let a=state[scene],room=scene=='hall';if(a.length>=80&&idx<0)return note('Önce bir süsü kaldır.');
+ keep();let [top,h]=layout(room);
+ if(idx>=0)a.splice(idx,1);
+ a.push({x:clamp(x/W,.025,.975),y:clamp((y-top)/h,.025,.98),k});save();
+ if(idx<0){sendGift(state.hero,a[a.length-1]);flights.at(-1).placed=a.at(-1);walkTarget=clamp(x/W,.13,.87)}
+ scatter(x,y,16);chime([72+k,79+k],.085)
+}
+function song(){
+ if(songOn){closeMusic();return}
+ let el=document.getElementById('player');if(!el)return;
+ songOn=true;el.hidden=false;window.speechSynthesis?.cancel();
+ if(muted)sound();openSource('spotify')
+}
+function openSource(type){
+ const el=document.getElementById('player'),holder=document.getElementById('holder');
+ if(!el||!holder)return;el.className=type;
+ holder.innerHTML='';let f=document.createElement('iframe');
+ f.title='Aldırma • Begüm Günceler • Türkçe';
+ f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';
+ f.src=type==='youtube'?'https://www.youtube-nocookie.com/embed/4g4AwhB3RKo?playsinline=1&autoplay=1&rel=0&hl=tr':'https://open.spotify.com/embed/track/5FLvoalifv2L6XqeLhbtxG?theme=0';
+ holder.appendChild(f);size()
+}
+function closeMusic(){let el=document.getElementById('player');if(el){el.hidden=true;document.getElementById('holder').innerHTML=''}songOn=false;size()}
+let songOn=false;
+function startOver(){resumeData=null;saved=false;state=fresh();who=0;hist={hall:[],town:[]};lit=[];correct=-1;wrong=-1;flights=[];walkTarget=null;scene='quiz';try{localStorage.removeItem('kar-2027-v2')}catch{}go('quiz')}
+function restore(){if(!resumeData)return;state=resumeData;who=state.hero;resumeData=null;correct=-1;go(state.stage)}
+function post(){
+ let l=state.hero;
+ if(scene==='dress')return;
+ if(scene!=='hall'&&scene!=='town')return;
+ let room=scene==='hall',done=state.progress[scene]>=arrangements[scene].length&&!flights.some(f=>f.dest),y=P?H-294:H-177;
+ let lbl=done?'Süsleri taşı veya yenilerini ekle.':"Arkadaşların süslüyor…";
+ if(walkTarget!==null){let d=walkTarget-state.walk[scene];state.walk[scene]+=clamp(d,-.37*dtNow,.37*dtNow);if(abs(d)<.003){walkTarget=null;save()}}
+ if(!done)button('Hızlı süsle',W/2,126,244,60,()=>deliver(scene),'next',true);
+ else if(!drag&&t<autoNext+1.65){box(W/2-205,94,410,44,22,'#092049c9');txt(lbl,W/2,117,21,cream,'ui',397)}
+}
+let dtNow=0;
+
+
 function wardrobe(){
- let chosen=state.outfit[who],cnt=state.outfit.filter(v=>v>=0).length,ph=P?min(H*.407,605):635,pw=P?772:min(544,W*.415),px=P?W/2:W-pw/2-56,py=P?H-ph-29:(H-ph)/2+18;
+ let chosen=state.outfit[who],cnt=5,ph=P?min(H*.407,605):635,pw=P?772:min(544,W*.415),px=P?W/2:W-pw/2-56,py=P?H-ph-29:(H-ph)/2+18;
  let x=P?W/2:(W-pw)/2+50,y=P?py-18:H*.88,h=P?py-235:H*.73;
+ for(let i=0,n=0;i<5;i++){if(i===who)continue;let ph=t*1.55+i*1.22,side=n<2?-1:1,span=P?W*.352:(W-pw)*.288;
+ let cx=x+side*span*(n%2?.86:1.01),ht=min(h*.28,span*.59);n++;
+ glide(i,cx,y-(n%2?h*.19:h*.015),ht*(i===4?.74:1),span*.63,ph)}
  glow(x,y-h*.54,h*.67,'#adf7ff66');oval(x,y,220,32,'#ccfaff36','#ddfeff99');actor(who,style(who),x,y,h,P?W*.68:W-pw-255,state.pin[who]);snow();
  for(let i=0;i<5;i++){
  let xx=P?W/2+(i-2)*139:84,yy=P?158:180+135*i,r=P?51:49,active=who==i;
- let on=hit(names[i],xx,yy,2*r+10,2*r+10,()=>{who=i;save();speak(names[i])});oval(xx,yy,r+4,r+4,'#102346cf',active?gold:on?aqua:'#c3ecff',active?5:2);
+ let on=hit(names[i],xx,yy,2*r+10,2*r+10,tiny=>{who=state.hero=i;save();speak(names[i]+' ile oynuyorsun.')});oval(xx,yy,r+4,r+4,'#102346cf',active?gold:on?aqua:'#c3ecff',active?5:2);
  c.save();c.beginPath();c.arc(xx,yy,r,0,T);c.clip();oval(xx,yy,r,r,grad(yy-r,2*r,['#2a5187','#88cdf3']));let im=img(i,style(i)),hh=r*[5.8,5.7,5.8,3.32,3.4][i],ww=hh*im.width/im.height;c.drawImage(im,xx-ww/2,yy-r+(i==3?-r*.96:0),ww,hh);c.restore();
- if(state.outfit[i]>=0){oval(xx+36,yy+33,17,17,'#77ffcd',ink,2);icon('check',xx+36,yy+33,14,ink)}
+ if(active){oval(xx+36,yy+33,17,17,'#77ffcd',ink,2);icon('check',xx+36,yy+33,14,ink)}
  }
  panel(px-pw/2,py,pw,ph);
- txt(names[who],px,py+ph*.087,ph*.082,light,'serif');
+ txt(names[who]+' ile oyna',px,py+ph*.087,ph*.082,light,'serif');
  let gap=(pw-38)/3,cy=py+ph*.374,ch=ph*.34;
  for(let j=0;j<3;j++){
  let xx=px+(j-1)*gap,yes=j==chosen,on=hit(looks[j],xx,cy,gap-10,ch,()=>{state.outfit[who]=j;save();scatter(x,y-h*.56,38);chime([72+j,79+j,84+j]);});
@@ -143,10 +373,9 @@ function wardrobe(){
  txt('Broş seç',px,py+ph*.623,min(27,ph*.047),aqua);
  for(let j=0;j<4;j++){let r=min(41,ph*.064),xx=px+(j-1.5)*min(115,pw*.213),yy=py+ph*.733,on=hit(['Broş yok','Altın yıldız','Kar tanesi','Kırmızı kurdele'][j],xx,yy,2*r,2*r,()=>{state.pin[who]=j;save();chime([79,86]);scatter(x,y-h*.68,16,aqua)});
  oval(xx,yy,r,r,'#244575',state.pin[who]===j?gold:on?aqua:'#bfdfff77',3);if(j)ornament(j-1,xx,yy,r/45);else icon('x',xx,yy,r*.57)}
- button(cnt===5?'Salonu süsle':chosen<0?'Kıyafet seç':'Sıradaki',px,py+ph*.903,pw*.76,ph*.122,()=>{if(cnt===5)go('hall');else{do who=(who+1)%5;while(state.outfit[who]>=0);save();speak(names[who]+' için bir kıyafet seç.')}},'next',false,chosen<0);
- header('Giydir',cnt,5,()=>go('home'))
+ button('Salona geç',px,py+ph*.903,pw*.76,ph*.122,()=>go('hall'),'next');
+ levelBadge(2,'Hazırlık',()=>go('choose'))
 }
-
 function ornament(k,x,y,z=1){
  at(x,y,z,()=>{
  let g=grad(-31,62,['#fffdc0','#ffd445','#da7521']),ruby=grad(-24,48,['#ff8166','#d40640','#7b0a2e']);
@@ -164,17 +393,11 @@ const toys=['Yıldız','Kar tanesi','Kurdele','Kırmızı top','Mavi top','Hediy
 let hist={hall:[],town:[]},loc='town',lit=[],shoot=0,flash=0;
 function keep(){hist[scene].push(state[scene].slice());if(hist[scene].length>120)hist[scene].shift()}
 function layout(room){return room?[P?55:12,H-(P?265:106)]:[0,H]}
-function position(d,room){let [y,h]=layout(room);return [d.x*W,y+d.y*h]}
-function put(k,x,y,idx=-1){
- if(y>H-(P?242:135)||y<20||x<0||x>W)return;
- let a=state[scene],room=scene=='hall';if(a.length>=80&&idx<0)return note('Önce bir süsü kaldır.');
- keep();let [top,h]=layout(room);if(idx>=0)a.splice(idx,1);
- a.push({x:clamp(x/W,.02,.98),y:clamp((y-top)/h,.028,.98),k});save();scatter(x,y,16);chime([72+k,79+k],.095);if(a.length===5&&idx<0){chime([72,76,79,84,88]);speak(room?'Harika! Şimdi meydana geçebilirsin.':'Şimdi kutlamayı başlatabilirsin!')}
-}
+const position=spot,put=changePlace;
 function lights(room){
  let [y,h]=layout(room);
  let many=room?5:3;
- for(let k=0;k<many;k++){let span=room?min(W,h*1.78)*(.052+.028*k):W/6;
+ for(let k=0;k<many;k++){let span=room?min(max(W,h*1.78),W*1.79)*(.052+.028*k):W/6;
  let cx=room?W/2+.01*h*1.78:span*(2*k+1),cy=room?y+h*(.19+k*.118):H*.042;
  let path=[],n=round(span/13);
  for(let j=-n;j<=n;j++){let q=j/n;path.push(cx+q*span,cy+(1-q*q)*(room?32:43))}
@@ -185,41 +408,37 @@ function decor(key,play=false){
  let a=state[key],room=key=='hall';if(a.length>=5)lights(room);
  for(let i=0;i<a.length;i++){let d=a[i],[x,y]=position(d,room);if(play&&drag?.idx===i)continue;
  let z=(P?1.22:1)*[1.15,1,1,.9,.9,1.5,1.4,1.73][d.k];
- ornament(d.k,x,y,z);
+ if(!flights.some(f=>f.placed===d))jewel(d.k,x,y,z,i);
  if(play)hit(toys[d.k]+' kaldır',x,y,d.k==7?235:67*z,67*z,()=>{keep();a.splice(i,1);save();bell(62)},{idx:i,k:d.k})
  }
 }
 function decorate(){
- let room=scene==='hall',a=state[scene],k=a.length,done=k>=5,dy=P?H-186:H-79;
- hit('Süsü yerleştir',W/2,(H-(P?242:135))/2,W,H-(P?242:135),p=>put(selected,p.x,p.y),{map:true});
- decor(scene,true);if(!room){group();snow()}
+ let room=scene==='hall',a=state[scene],k=a.length,done=state.progress[scene]===arrangements[scene].length&&!flights.some(f=>f.dest),dy=P?H-186:H-79;
+ hit('Süsü yerleştir',W/2,(H-(P?242:135))/2,W,H-(P?242:135),walk,{map:true});
+ decor(scene,true);positions=castInMotion(room);if(!room)snow();autoDecor(scene);completeFlights();
  let span=P?96:min(101,(W-365)/8),left=P?W/2-3.5*span:W/2-3.5*span-149;
  panel(P?20:left-span/2-20,dy-60,P?800:span*8+347,P?229:120);
- for(let j=0;j<8;j++){let x=left+span*j,r=span*.43,on=hit(toys[j],x,dy,span*.96,97,()=>{selected=j;bell(70+j);note(toys[j]+' için bir yer seç.',1.3)},{k:j,idx:-1});
+ for(let j=0;j<8;j++){let x=left+span*j,r=span*.43,on=hit(toys[j],x,dy,span*.96,97,()=>{selected=selected===j?-1:j;bell(70+j);if(selected!==-1)note(toys[j]+' için bir yer seç.',1.3)},{k:j,idx:-1});
  oval(x,dy,r,r,selected===j?'#456899':'#182f51',selected===j?gold:on?light:'#5884ae77',selected===j?4:2);ornament(j,x,dy,j===7?.405:r/46)}
  let bx=P?W/2+78:left+span*7.5+186,by=P?H-74:dy;
  ring('undo','Geri al',P?W/2-184:left+span*7.5+42,by,()=>{if(hist[scene].length)state[scene]=hist[scene].pop();else if(a.length)a.pop();save();bell(60)},P?42:33);
- button(done?(room?'Meydana geç':'Kutlamayı başlat'):(5-k)+' süs ekle',bx+(P?0:13),by,P?385:210,P?82:65,()=>go(room?'town':'magic'),'next',false,!done);
- if(drag)ornament(drag.k,pointer.x,pointer.y,drag.k==7?1.8:1.32);
- header(room?'Salonu süsle':'Meydanı süsle',min(k,5),5,()=>go(room?'dress':'hall'),true);
- if(k===0&&!drag){let y=dy-112;box(W/2-272,y-31,544,62,31,'#0a1b37da');txt('Bir süsü tut ve istediğin yere sürükle.',W/2,y,26,light,'ui',516)}
-}
-function header(label,num,n,back,side=false){
- let x=side?(P?321:306):W/2,y=57,w=P?334:350;
- ring('back','Geri',59,y,back,36);if(scene!='dress')ring('home','Ana menü',144,y,()=>go('home'),35);
- if(side)x=P?365:378;
- box(x-w/2,y-34,w,68,34,'#0b1d40e6','#9fcee778',2);txt(label,x-47,y,30,cream,'ui',w-122);txt(num+' / '+n,x+w/2-59,y,27,gold)
+ button(room?'Meydana geç':'Kutlamaya geç',bx+(P?0:13),by,P?385:210,P?82:65,()=>go(room?'town':'magic'),'next',false,!done);
+ if(drag)jewel(drag.k,pointer.x,pointer.y,drag.k==7?1.8:1.32);
+ levelBadge(room?2:3,room?'Saray salonu':'Meydan',()=>go(room?'dress':'hall'));post()
 }
 function controls(){let full=document.fullscreenEnabled||document.webkitFullscreenEnabled;
+ let xx=W-(full?228:144);
+ if(P||W<1240)ring('music','Aldırma',xx,56,song,36,songOn);else button(songOn?'Kapat':'Aldırma',xx-52,56,176,63,song,'music',true);
  ring(muted?'mute':'sound',muted?'Sesi aç':'Sesi kapat',W-(full?143:58),57,sound,36);
  if(full)ring('expand','Tam ekran',W-58,57,async()=>{try{let root=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)}catch{note('Tam ekran bu tarayıcıda açılamadı.')}},36)
 }
 function go(s){
- scene=s;hot=[];focus=-1;particles=[];dialog=false;begin=t;until=0;selected=0;lastCount=-1;drag=press=null;
- if(s!=='home'){state.stage=s==='count'?'magic':s;save()}
- window.speechSynthesis?.cancel();
- if(s==='dress')speak(names[who]+' için bir kıyafet seç.');
- if(s==='hall'||s==='town')speak((s==='hall'?'Salonu':'Meydanı')+' süsle. Beş süs yerleştir ve ışıkları yak!');
+ settle();walkTarget=null;autoNext=t+.3;scene=s;hot=[];focus=-1;particles=[];dialog=false;begin=t;until=0;selected=-1;lastCount=-1;drag=press=null;
+ state.stage=s==='count'?'magic':s;save();window.speechSynthesis?.cancel();
+ if(s==='quiz')ask();
+ if(s==='choose')speak('Hepsini bildin! Şimdi kiminle oynamak istersin?');
+ if(s==='dress')speak(names[who]+' ile oynuyorsun. Kıyafetini seç.');
+ if(s==='hall'||s==='town')speak('Arkadaşların süslüyor. Bir süsü taşıyabilir veya boş bir yere dokunarak yürüyebilirsin.');
  if(s==='magic'){lit=[];speak('Beş kar tanesine dokun. Geri sayım başlasın!')}
  if(s==='end'){autoFire=t;loc='town';speak('Mutlu yıllar!');chime([60,64,67,72,76,79,84,88,91],.16)}
 }
@@ -228,7 +447,7 @@ function celebrate(dt,photo=false){
  if(!room&&scene==='end'&&t>=autoFire){explode((.12+random()*.76)*W,H*(.1+random()*.32));autoFire=t+.59}
  decor(room?'hall':'town');sparks(dt,true);group(false,room);if(!room)snow();
  if(scene==='magic'){
- c.fillStyle='#05173380';c.fillRect(0,0,W,H);header('Kar taneleri',lit.length,5,()=>go('town'));
+ c.fillStyle='#05173380';c.fillRect(0,0,W,H);levelBadge(3,'Kar taneleri  '+lit.length+'/5',()=>go('town'));
  txt('Beş kar tanesine dokun!',W/2,169,P?46:49,cream,'serif',W*.84);
  for(let i=0;i<5;i++){if(lit.includes(i))continue;
  let x=W*(.12+i*.19)+sin(t+i*2)*24,y=H*(i%2?.66:.4)+cos(t*.88+i)*42;
@@ -247,7 +466,7 @@ function celebrate(dt,photo=false){
  let by=H-(P?113:65);button(room?'Meydan':'Salon',W/2-(P?259:282),by,P?202:224,75,()=>{loc=room?'town':'hall';particles=[];chime()},'flake',true);
  button('Fotoğrafı kaydet',W/2,by,P?300:318,77,capture,'camera');
  button('Yeniden',W/2+(P?259:282),by,P?202:224,75,()=>dialog=true,'undo',true);
- ring('home','Ana menü',57,57,()=>go('home'));ring('back','Süslemeye dön',142,57,()=>go(loc))
+ ring('home','Başa dön',57,57,()=>dialog=true);ring('back','Süslemeye dön',142,57,()=>go(loc))
  }
 }
 function capture(){draw(0,true);let a=document.createElement('a');a.download='Yilbasi-2027-'+(loc==='town'?'Meydan':'Salon')+'.png';a.href=canvas.toDataURL('image/png');a.click();flash=1;hiss(5000,.12,.3)}
@@ -255,24 +474,24 @@ function draw(dt,photo=false){
  c.setTransform(1,0,0,1,0,0);c.fillStyle='#05132b';c.fillRect(0,0,canvas.width,canvas.height);c.setTransform(scale*ratio,0,0,scale*ratio,ox*ratio,oy*ratio);
  c.lineCap='round';c.lineJoin='round';c.save();c.beginPath();c.rect(0,0,W,H);c.clip();hot=[];
  scenery(scene=='hall'||scene=='end'&&loc=='hall');
- if(scene=='home')home();else if(scene=='dress')wardrobe();else if(['hall','town'].includes(scene))decorate();else celebrate(dt,photo);
+ dtNow=dt;if(scene==='quiz')quiz();else if(scene==='choose')choose();else if(scene=='dress')wardrobe();else if(['hall','town'].includes(scene))decorate();else celebrate(dt,photo);
  sparks(dt,false);
  if(!photo){
  controls();
- if(until>t){let y=scene=='dress'?H*.5:H-(P?327:202);box(W/2-261,y-33,522,66,30,'#071736ed','#ffde9188');txt(toast,W/2,y,26,light,'ui',492)}
- if(dialog){hot=[];c.fillStyle='#020d23af';c.fillRect(0,0,W,H);let x=W/2,y=H/2;panel(x-321,y-158,642,316);txt('Yeni oyun açılsın mı?',x,y-86,43,cream,'serif');txt('Şu anki seçimlerin silinecek.',x,y-20,28);button('Vazgeç',x-139,y+80,243,76,()=>dialog=false,'',true);button('Yeni oyun',x+139,y+80,243,76,()=>{state=fresh();who=0;hist={hall:[],town:[]};go('dress')})}
+ if(until>t){let y=scene=='dress'?H*.5:155;box(W/2-261,y-33,522,66,30,'#071736ed','#ffde9188');txt(toast,W/2,y,26,light,'ui',492)}
+ if(dialog){hot=[];c.fillStyle='#020d23af';c.fillRect(0,0,W,H);let x=W/2,y=H/2;panel(x-321,y-158,642,316);txt('Yeni oyun açılsın mı?',x,y-86,43,cream,'serif');txt('Şu anki seçimlerin silinecek.',x,y-20,28);button('Vazgeç',x-139,y+80,243,76,()=>dialog=false,'',true);button('Yeni oyun',x+139,y+80,243,76,startOver)}
  if(hot[focus]){let b=hot[focus];box(b.x-4,b.y-4,b.w+8,b.h+8,15,null,aqua,4)}
  canvas.style.cursor=drag?'grabbing':find(pointer)?'pointer':'default';
  if(flash>0){c.fillStyle='rgba(255,255,255,'+flash+')';c.fillRect(0,0,W,H);flash=max(0,flash-dt*3)}
  }
  c.restore()
 }
-function frame(ts){let dt=min(.1,(ts-last)*.001);last=ts;t+=dt;draw(dt);requestAnimationFrame(frame)}
+function frame(ts){let dt=min(.1,(ts-last)*.001);last=ts;if(!dialog)t+=dt;draw(dialog?0:dt);requestAnimationFrame(frame)}
 function pos(e){return{x:(e.clientX-ox)/scale,y:(e.clientY-oy)/scale}}
 canvas.onpointerdown=e=>{if(!ready||!e.isPrimary)return;unlock();focus=-1;pointer=pos(e);let b=find(pointer);if(!b)return;canvas.setPointerCapture(e.pointerId);press={...pointer,b}}
 canvas.onpointermove=e=>{if(!e.isPrimary)return;pointer=pos(e);if(press&&press.b.k!=null&&Math.hypot(pointer.x-press.x,pointer.y-press.y)>10)drag=press.b}
 canvas.onpointercancel=()=>{press=drag=null};
 canvas.onpointerup=e=>{if(!e.isPrimary||!press)return;pointer=pos(e);let b=press.b;if(drag){selected=drag.k;put(drag.k,pointer.x,pointer.y,drag.idx)}else if(inside(pointer,b)){if(b.k==null&&!b.map)bell(81,.14,.043);b.fn(pointer)}press=drag=null;if(e.pointerType==='touch')pointer={x:-1,y:-1}}
-window.onkeydown=e=>{if(!hot.length)return;unlock();if(e.key==='Tab'||e.key.startsWith('Arrow')){e.preventDefault();let rev=e.shiftKey||['ArrowUp','ArrowLeft'].includes(e.key);focus=(focus+(rev?-1:1)+hot.length)%hot.length;document.querySelector('#status').textContent=hot[focus].label}else if(e.key==='Enter'||e.key===' '){e.preventDefault();let b=hot[focus]||hot[0];b.fn({x:W/2+sin(state[scene]?.length||0)*120,y:H*(.26+(state[scene]?.length||0)%6*.08)})}else if(e.key=='Escape'){if(dialog)dialog=false;else go('home')}};
+window.onkeydown=e=>{if(!hot.length||e.target?.closest?.('#player'))return;unlock();if(e.key==='Tab'||e.key.startsWith('Arrow')){e.preventDefault();let rev=e.shiftKey||['ArrowUp','ArrowLeft'].includes(e.key);focus=(focus+(rev?-1:1)+hot.length)%hot.length;document.querySelector('#status').textContent=hot[focus].label}else if(e.key==='Enter'||e.key===' '){e.preventDefault();let b=hot[focus]||hot[0];b.fn({x:W/2+sin(state[scene]?.length||0)*120,y:H*(.26+(state[scene]?.length||0)%6*.08)})}else if(e.key=='Escape'){if(dialog)dialog=false;else if(songOn)closeMusic();else dialog=true}};
 Promise.all(Object.entries(ASSETS).map(([id,url])=>new Promise((res,rej)=>{let im=new Image();im.onload=()=>{data[id]=im;res()};im.onerror=()=>rej(id);im.src=url}))).then(()=>{ready=true;document.getElementById('loading').remove();requestAnimationFrame(frame)}).catch(()=>document.getElementById('loading').textContent='Görseller yüklenemedi. Sayfayı yenileyin.');
 </script></body></html>
