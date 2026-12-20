@@ -10,6 +10,7 @@
 #player.spotify #sp,#player.youtube #yt{display:none}
 #player #closeMusic{border-radius:50%;font-size:21px;padding:4px 10px}
 @media(max-width:600px){#player{gap:4px}#player button,#player a{padding:7px 6px;font-size:12px}#holder{flex:1}#player #closeMusic{padding:3px 7px}}
+@media(max-height:540px) and (orientation:landscape){#player.youtube{width:clamp(226px,34vw,350px);height:100%;flex-direction:column;gap:10px;right:0;left:auto}#player.youtube #holder{width:100%;height:200px;flex:none}#player.youtube aside{flex-direction:row}#player.youtube button,#player.youtube a{padding:6px 9px;font-size:13px}#player.youtube #closeMusic{font-size:20px;line-height:18px}}
 </style></head>
 <body><main><canvas tabindex="0" aria-label="Yılbaşı Büyüsü. Seçimler arasında Tab ile gez, Enter ile seç."></canvas><div id="loading"><div><span>❄</span>Yılbaşı Büyüsü</div></div><div id="status" role="status"></div></main><section id="player" hidden aria-label="Aldırma Türkçe"><div id="holder"></div><aside><button id="yt" onclick="openSource('youtube')">YouTube</button><button id="sp" onclick="openSource('spotify')">Spotify</button><a href="https://www.youtube.com/watch?v=4g4AwhB3RKo" target="_blank" rel="noopener noreferrer">Tam şarkı ↗</a></aside><button id="closeMusic" onclick="closeMusic()" aria-label="Şarkıyı kapat">×</button></section>
 <script>
@@ -23,7 +24,8 @@ try{let r=JSON.parse(localStorage.getItem('kar-2027-v2'));if(r&&r.turn===5&&r.st
 function save(){state.who=who;if(state.turn<5)return;state.resume=false;resumeData=null;try{let snap={...state};if(flights.length&&['hall','town'].includes(scene))snap[scene]=state[scene].concat(flights.filter(f=>f.dest).map(f=>f.dest));localStorage.setItem('kar-2027-v2',JSON.stringify(snap))}catch{}}
 function note(msg,d=2.4){toast=msg;until=t+d;document.querySelector('#status').textContent=msg}
 function size(){
- let w=innerWidth,h=max(80,innerHeight-(document.getElementById('player')?.offsetHeight||0));canvas.style.height=h+'px';P=w/h<1.14;H=P?clamp(840*h/w,930,1940):900;W=P?840:clamp(900*w/h,1100,2150);scale=min(w/W,h/H);ratio=min(devicePixelRatio||1,2.5,2600/max(w,h));ox=(w-scale*W)/2;oy=(h-scale*H)/2;canvas.width=round(w*ratio);canvas.height=round(h*ratio);drag=press=null;focus=-1;
+ let player=document.getElementById('player'),side=player?.className==='youtube'&&!player.hidden&&innerHeight<=540&&innerWidth>innerHeight;
+ let w=innerWidth-(side?player.offsetWidth:0),h=max(80,innerHeight-(side?0:player?.offsetHeight||0));canvas.style.width=w+'px';canvas.style.height=h+'px';P=w/h<1.14;H=P?clamp(840*h/w,930,1940):900;W=P?840:clamp(900*w/h,1100,2150);scale=min(w/W,h/H);ratio=min(devicePixelRatio||1,2.5,2600/max(w,h));ox=(w-scale*W)/2;oy=(h-scale*H)/2;canvas.width=round(w*ratio);canvas.height=round(h*ratio);drag=press=null;focus=-1;
 }
 window.addEventListener('resize',size);size()
 let ac,master,beat=0,nextBeat=0,noise,voice;
@@ -198,7 +200,7 @@ const riddles=[
  ['Dağlardan buz taşırım.','En yakın arkadaşım Sven.']
 ],answers=[0,4,1,3,2],order=[3,1,4,0,2];
 let correct=-1,delay=0,wrong=-1,untilWrong=0,flights=[],autoNext=0,positions={},walkTarget=null;
-function ask(){let k=state.turn;if(k<5)speak(riddles[k].join(' ')+' Ben kimim?')}
+function ask(){if(muted)sound();let k=state.turn;if(k<5)speak(riddles[k].join(' ')+' Ben kimim?')}
 function guess(i,x,y){
  if(correct!==-1)return;
  if(i===answers[state.turn]){correct=i;wrong=-1;delay=t+1.65;chime([72,76,79,84]);speak('Bravo! '+names[i]+'!');scatter(x,y,42)}
@@ -320,7 +322,7 @@ function song(){
  if(songOn){closeMusic();return}
  let el=document.getElementById('player');if(!el)return;
  songOn=true;el.hidden=false;window.speechSynthesis?.cancel();
- if(muted)sound();openSource('spotify')
+ if(muted)sound();openSource('youtube')
 }
 function openSource(type){
  const el=document.getElementById('player'),holder=document.getElementById('holder');
@@ -428,7 +430,7 @@ function decorate(){
 }
 function controls(){let full=document.fullscreenEnabled||document.webkitFullscreenEnabled;
  let xx=W-(full?228:144);
- if(P||W<1240)ring('music','Aldırma',xx,56,song,36,songOn);else button(songOn?'Kapat':'Aldırma',xx-52,56,176,63,song,'music',true);
+ if(P||W<1260)ring('music','Aldırma',xx,56,song,36,songOn);else button(songOn?'Kapat':'Aldırma',xx-52,56,176,63,song,'music',true);
  ring(muted?'mute':'sound',muted?'Sesi aç':'Sesi kapat',W-(full?143:58),57,sound,36);
  if(full)ring('expand','Tam ekran',W-58,57,async()=>{try{let root=document.documentElement;if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root)}catch{note('Tam ekran bu tarayıcıda açılamadı.')}},36)
 }

@@ -1,6 +1,6 @@
 # Yılbaşı Büyüsü 2027
 
-[Oyunu aç](https://tdirsehan.github.io/melodi/?v=2)
+[Oyunu aç](https://tdirsehan.github.io/melodi/?v=3)
 
 1. Ben Kimim? İpuçlarını okuyabilir veya kartın sağındaki hoparlöre dokunarak dinleyebilirsin. Beş doğru cevaptan sonra karakterini seç.
 2. Saray hazırlığı. Kıyafetini ve broşunu seç. Arkadaşların ağacı süslerken bir süsü sürükleyerek taşı, dokunarak kaldır. Yeni bir süs eklemek için alttaki süsü sürükle. Bir süs seçili değilken boş bir yere dokunarak karakterini hareket ettir.
